@@ -1,3 +1,4 @@
+
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -24,6 +25,10 @@ if ! id "${USERNAME}" >/dev/null 2>&1; then
     exit 1
 fi
 
+# Identificadores reais do usuário da HMI.
+USB_UID=$(id -u "${USERNAME}")
+USB_GID=$(id -g "${USERNAME}")
+
 log "Atualizando o sistema"
 apt update
 
@@ -43,6 +48,7 @@ apt install -y \
 
 log "Obtendo raylib ${RAYLIB_VERSION}"
 rm -rf "${RAYLIB_DIR}"
+
 git clone --branch "${RAYLIB_VERSION}" --depth 1 \
     https://github.com/raysan5/raylib.git \
     "${RAYLIB_DIR}"
@@ -94,7 +100,8 @@ chown "${USERNAME}:${USERNAME}" /var/lib/hmi/output
 
 log "Configurando montagem automática de USB"
 
-cat > /etc/systemd/system/usb-mount@.service <<'EOF'
+# Serviço responsável pela montagem de cada partição USB.
+cat > /etc/systemd/system/usb-mount@.service <<EOF
 [Unit]
 Description=Mount USB device %i
 After=dev-%i.device
@@ -104,13 +111,14 @@ BindsTo=dev-%i.device
 Type=oneshot
 RemainAfterExit=yes
 
-ExecStart=/bin/mkdir -p /media/usb-%i
-ExecStart=/bin/mount /dev/%i /media/usb-%i
+ExecStartPre=/bin/mkdir -p /media/usb-%i
+ExecStart=/bin/mount -o rw,nosuid,nodev,noexec,uid=${USB_UID},gid=${USB_GID},fmask=0133,dmask=0022 /dev/%i /media/usb-%i
 
 ExecStop=/bin/umount /media/usb-%i
-ExecStopPost=/bin/rmdir /media/usb-%i
+ExecStopPost=-/bin/rmdir /media/usb-%i
 EOF
 
+# Regra udev: iniciar o serviço quando uma partição USB for conectada.
 cat > /etc/udev/rules.d/99-usb.rules <<'EOF'
 ACTION=="add", KERNEL=="sd[a-z][0-9]", ENV{DEVTYPE}=="partition", RUN+="/usr/bin/systemctl start --no-block usb-mount@%k.service"
 EOF
@@ -138,16 +146,20 @@ log "Configuração concluída"
 echo
 echo "Resumo:"
 echo "  Usuário:              ${USERNAME}"
+echo "  UID:                  ${USB_UID}"
+echo "  GID:                  ${USB_GID}"
 echo "  raylib:               ${RAYLIB_VERSION}"
 echo "  raylib backend:       DRM"
 echo "  raylib library:       /usr/local/lib/libraylib.a"
 echo "  raylib header:        /usr/local/include/raylib.h"
 echo "  HMI output:           /var/lib/hmi/output"
 echo "  USB mount:            /media/usb-<device>"
+echo "  USB owner:            ${USERNAME}"
+echo "  USB permissions:      files 644, directories 755"
 echo "  Boot target:          multi-user.target"
 echo "  Console autologin:    tty1 -> ${USERNAME}"
 echo
-echo "Reinicie o Raspberry Pi para aplicar a configuração de boot:"
+echo "Reinicie o Raspberry Pi para aplicar a configuração:"
 echo
 echo "  sudo reboot"
 echo
