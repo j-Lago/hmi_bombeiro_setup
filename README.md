@@ -11,6 +11,21 @@ A partir de uma instalação nova do Raspberry Pi OS, configure inicialmente o u
 ```text
 Username: bombeiro
 Hostname: bombeiro
+Password: bombeiro
+```
+
+Acesse o Raspberry Pi via SSH:
+
+```bash
+ssh bombeiro@bombeiro
+```
+
+Caso o Raspberry Pi tenha sido reinstalado ou suas chaves SSH tenham sido regeneradas, o cliente SSH poderá detectar uma alteração na chave de identificação do host (host key) e impedir a conexão, exibindo o aviso REMOTE HOST IDENTIFICATION HAS CHANGED!.
+
+Se a alteração for esperada, remova o registro da chave antiga do arquivo known_hosts:
+
+```bash
+ssh-keygen -R bombeiro
 ```
 
 Em seguida, execute:
