@@ -13,10 +13,10 @@ log() {
     echo "============================================================"
 }
 
-# Verificar privilégios de root.
+# Verificar se o script está sendo executado como root.
 if [[ "$(id -u)" -ne 0 ]]; then
     echo "Erro: execute este script com sudo:"
-    echo "  sudo bash ./system_initial_config.sh"
+    echo "  sudo ./system_initial_config.sh"
     exit 1
 fi
 
@@ -27,7 +27,7 @@ if ! id "${USERNAME}" >/dev/null 2>&1; then
     exit 1
 fi
 
-# Identificadores reais do usuário da HMI.
+# Obter UID e GID reais do usuário da HMI.
 USB_UID=$(id -u "${USERNAME}")
 USB_GID=$(id -g "${USERNAME}")
 
@@ -35,7 +35,6 @@ log "Atualizando o sistema"
 apt update
 
 log "Instalando dependências"
-
 apt install -y \
     curl \
     git \
@@ -50,7 +49,6 @@ apt install -y \
     libgbm-dev
 
 log "Obtendo raylib ${RAYLIB_VERSION}"
-
 rm -rf "${RAYLIB_DIR}"
 
 git clone --branch "${RAYLIB_VERSION}" --depth 1 \
@@ -67,14 +65,12 @@ cd src
 make clean
 
 log "Compilando raylib ${RAYLIB_VERSION} em modo DRM"
-
 make \
     PLATFORM=PLATFORM_DRM \
     RAYLIB_LIBTYPE=STATIC \
     RAYLIB_BUILD_MODE=RELEASE
 
 log "Instalando raylib"
-
 make install \
     PLATFORM=PLATFORM_DRM \
     RAYLIB_LIBTYPE=STATIC \
@@ -89,26 +85,25 @@ log "Instalando Rust para ${USERNAME}"
 
 if [[ ! -x "/home/${USERNAME}/.cargo/bin/rustc" ]]; then
     sudo -u "${USERNAME}" -H bash -c \
-        'curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y'
+        'curl --proto '"'"'=https'"'"' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y'
 else
     echo "Rust já está instalado para ${USERNAME}; mantendo instalação existente."
 fi
 
 echo
 echo "Versões do Rust:"
-
 sudo -u "${USERNAME}" -H bash -c \
     'source "$HOME/.cargo/env" && rustc --version && cargo --version && rustup show'
 
 log "Configurando diretório de saída da HMI"
 
 mkdir -p /var/lib/hmi/output
-
 chown "${USERNAME}:${USERNAME}" /var/lib/hmi/output
 
 log "Configurando montagem automática de USB"
 
 # Serviço responsável pela montagem de cada partição USB.
+# As opções UID/GID permitem escrita pelo usuário bombeiro.
 cat > /etc/systemd/system/usb-mount@.service <<EOF
 [Unit]
 Description=Mount USB device %i
@@ -132,7 +127,6 @@ ACTION=="add", KERNEL=="sd[a-z][0-9]", ENV{DEVTYPE}=="partition", RUN+="/usr/bin
 EOF
 
 systemctl daemon-reload
-
 udevadm control --reload-rules
 
 log "Configurando boot em console"
@@ -165,10 +159,11 @@ echo "  HMI output:           /var/lib/hmi/output"
 echo "  USB mount:            /media/usb-<device>"
 echo "  USB owner:            ${USERNAME}"
 echo "  USB permissions:      files 644, directories 755"
+echo "  USB access:           read/write"
 echo "  Boot target:          multi-user.target"
 echo "  Console autologin:    tty1 -> ${USERNAME}"
 echo
-echo "Reinicie o Raspberry Pi para aplicar a configuração:"
+echo "Reinicie o Raspberry Pi para aplicar a configuração de boot:"
 echo
 echo "  sudo reboot"
 echo
