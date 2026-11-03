@@ -1,4 +1,4 @@
-
+```bash
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -13,12 +13,14 @@ log() {
     echo "============================================================"
 }
 
-if [[ "${EUID}" -ne 0 ]]; then
+# Verificar privilégios de root.
+if [[ "$(id -u)" -ne 0 ]]; then
     echo "Erro: execute este script com sudo:"
-    echo "  sudo ./system_initial_config.sh"
+    echo "  sudo bash ./system_initial_config.sh"
     exit 1
 fi
 
+# Verificar se o usuário da HMI existe.
 if ! id "${USERNAME}" >/dev/null 2>&1; then
     echo "Erro: o usuário '${USERNAME}' não existe."
     echo "Crie/configure o usuário durante a instalação do Raspberry Pi OS."
@@ -33,6 +35,7 @@ log "Atualizando o sistema"
 apt update
 
 log "Instalando dependências"
+
 apt install -y \
     curl \
     git \
@@ -47,6 +50,7 @@ apt install -y \
     libgbm-dev
 
 log "Obtendo raylib ${RAYLIB_VERSION}"
+
 rm -rf "${RAYLIB_DIR}"
 
 git clone --branch "${RAYLIB_VERSION}" --depth 1 \
@@ -63,12 +67,14 @@ cd src
 make clean
 
 log "Compilando raylib ${RAYLIB_VERSION} em modo DRM"
+
 make \
     PLATFORM=PLATFORM_DRM \
     RAYLIB_LIBTYPE=STATIC \
     RAYLIB_BUILD_MODE=RELEASE
 
 log "Instalando raylib"
+
 make install \
     PLATFORM=PLATFORM_DRM \
     RAYLIB_LIBTYPE=STATIC \
@@ -83,19 +89,21 @@ log "Instalando Rust para ${USERNAME}"
 
 if [[ ! -x "/home/${USERNAME}/.cargo/bin/rustc" ]]; then
     sudo -u "${USERNAME}" -H bash -c \
-        'curl --proto '"'"'=https'"'"' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y'
+        'curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y'
 else
     echo "Rust já está instalado para ${USERNAME}; mantendo instalação existente."
 fi
 
 echo
 echo "Versões do Rust:"
+
 sudo -u "${USERNAME}" -H bash -c \
     'source "$HOME/.cargo/env" && rustc --version && cargo --version && rustup show'
 
 log "Configurando diretório de saída da HMI"
 
 mkdir -p /var/lib/hmi/output
+
 chown "${USERNAME}:${USERNAME}" /var/lib/hmi/output
 
 log "Configurando montagem automática de USB"
@@ -124,6 +132,7 @@ ACTION=="add", KERNEL=="sd[a-z][0-9]", ENV{DEVTYPE}=="partition", RUN+="/usr/bin
 EOF
 
 systemctl daemon-reload
+
 udevadm control --reload-rules
 
 log "Configurando boot em console"
@@ -163,3 +172,4 @@ echo "Reinicie o Raspberry Pi para aplicar a configuração:"
 echo
 echo "  sudo reboot"
 echo
+```
