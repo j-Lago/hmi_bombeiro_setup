@@ -94,7 +94,7 @@ chown "${USERNAME}:${USERNAME}" /var/lib/hmi/output
 
 log "Configurando montagem automática de USB"
 
-cat > /etc/systemd/system/usb-mount@.service <<'EOF'
+cat > /etc/systemd/system/usb-mount@.service <<EOF
 [Unit]
 Description=Mount USB device %i
 After=dev-%i.device
@@ -105,7 +105,7 @@ Type=oneshot
 RemainAfterExit=yes
 
 ExecStart=/bin/mkdir -p /media/usb-%i
-ExecStart=/bin/mount /dev/%i /media/usb-%i
+ExecStart=/bin/mount -o uid=$(id -u "${USERNAME}"),gid=$(id -g "${USERNAME}") /dev/%i /media/usb-%i
 
 ExecStop=/bin/umount /media/usb-%i
 ExecStopPost=/bin/rmdir /media/usb-%i
