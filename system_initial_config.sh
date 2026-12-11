@@ -2,7 +2,7 @@
 set -euo pipefail
 
 USERNAME="bombeiro"
-RAYLIB_VERSION="6.0"
+RAYLIB_VERSION="6.2"
 RAYLIB_DIR="/tmp/raylib-${RAYLIB_VERSION}"
 
 log() {
