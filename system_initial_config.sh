@@ -92,6 +92,9 @@ log "Configurando diretório de saída da HMI"
 mkdir -p /var/lib/hmi/output
 chown "${USERNAME}:${USERNAME}" /var/lib/hmi/output
 
+mkdir -p /var/lib/hmi/settings
+chown "${USERNAME}:${USERNAME}" /var/lib/hmi/settings
+
 log "Configurando montagem automática de USB"
 
 cat > /etc/systemd/system/usb-mount@.service <<EOF
