@@ -6,7 +6,8 @@ O setup configura o sistema para executar a aplicação em **modo console**, uti
 
 ## Instalação rápida
 
-Utilize o **Raspberry Pi Imager** e instale o sistema operacional **Raspberry Pi OS Lite de 64 bits**. Utilize:
+Utilize o **Raspberry Pi Imager** e instale o sistema operacional **Raspberry Pi OS Lite de 64 bits**. 
+Nas configuração, utilize:
 
 ```text
 Username: bombeiro
@@ -14,7 +15,7 @@ Hostname: bombeiro
 Password: bombeiro
 ```
 
-Também configure sua rede WiFi com SSID e senha.
+Também configure sua rede WiFi com SSID e senha, de forma a tornar o dispositivo acessível via SSH em sua rede local.
 
 
 Após o boot inicial, acesse o Raspberry Pi via SSH:
