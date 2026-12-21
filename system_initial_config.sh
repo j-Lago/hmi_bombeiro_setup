@@ -121,6 +121,60 @@ EOF
 systemctl daemon-reload
 udevadm control --reload-rules
 
+
+log "Configurando splash estático do Plymouth"
+
+SPLASH_URL="https://raw.githubusercontent.com/j-Lago/hmi_bombeiro_setup/main/splash.png"
+PLYMOUTH_DIR="/usr/share/plymouth/themes/bombeiro"
+CMDLINE_FILE="/boot/firmware/cmdline.txt"
+CONFIG_FILE="/boot/firmware/config.txt"
+
+apt install -y plymouth plymouth-themes
+
+mkdir -p "${PLYMOUTH_DIR}"
+curl -fL --retry 3 "${SPLASH_URL}" -o "${PLYMOUTH_DIR}/splash.png"
+
+cat > "${PLYMOUTH_DIR}/bombeiro.plymouth" <<EOF
+[Plymouth Theme]
+Name=Bombeiro
+Description=Imagem estática de inicialização
+ModuleName=script
+
+[script]
+ImageDir=${PLYMOUTH_DIR}
+ScriptFile=${PLYMOUTH_DIR}/bombeiro.script
+EOF
+
+cat > "${PLYMOUTH_DIR}/bombeiro.script" <<'EOF'
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
+
+splash_image = Image("splash.png");
+splash_sprite = Sprite(splash_image);
+
+splash_sprite.SetPosition(
+    Window.GetX() + Window.GetWidth() / 2 - splash_image.GetWidth() / 2,
+    Window.GetY() + Window.GetHeight() / 2 - splash_image.GetHeight() / 2,
+    0
+);
+EOF
+
+plymouth-set-default-theme bombeiro
+
+# Acrescenta os parâmetros apenas se ainda não estiverem presentes.
+for arg in quiet splash logo.nologo vt.global_cursor_default=0; do
+    if ! grep -qw -- "${arg}" "${CMDLINE_FILE}"; then
+        sed -i "1s/$/ ${arg}/" "${CMDLINE_FILE}"
+    fi
+done
+
+# O arquivo atual termina com [all]. Acrescenta a opção sem substituir outras linhas.
+if ! grep -qE '^[[:space:]]*disable_splash=1([[:space:]]*)$' "${CONFIG_FILE}"; then
+    printf '\n[all]\ndisable_splash=1\n' >> "${CONFIG_FILE}"
+fi
+
+update-initramfs -u
+
 log "Configurando boot em console"
 
 systemctl set-default multi-user.target
