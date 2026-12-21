@@ -2,7 +2,7 @@
 
 Scripts para configuração inicial de um Raspberry Pi destinado à execução da HMI `bombeiro`.
 
-O setup configura o sistema para executar a aplicação em **modo console**, utilizando **raylib 6.0 com backend DRM/KMS**, além de instalar as dependências necessárias e configurar a montagem automática de USB drives.
+O setup configura o sistema para executar a aplicação em **modo console**, utilizando **raylib 6.2 com backend DRM/KMS**, além de instalar as dependências necessárias e configurar a montagem automática de USB drives.
 
 ## Instalação rápida
 
