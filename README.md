@@ -29,10 +29,10 @@ ssh-keygen -R bombeiro
 ```
 
 Instale o GIT:
-'''bash
+```bash
 sudo apt update
 sudo apt install -y git
-'''
+```
 
 Em seguida, execute:
 
