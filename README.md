@@ -48,7 +48,7 @@ chmod +x system_initial_config.sh
 sudo ./system_initial_config.sh
 ```
 
-Essa instalação inicial pode levar alguns minutos.
+Essa instalação inicial pode demorar vários minutos.
 Ao final da execução, reinicie o Raspberry Pi:
 
 ```bash
