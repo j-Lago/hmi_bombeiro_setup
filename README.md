@@ -28,6 +28,12 @@ Se a alteração for esperada, remova o registro da chave antiga do arquivo know
 ssh-keygen -R bombeiro
 ```
 
+Instale o GIT:
+'''
+sudo apt update
+sudo apt install -y git
+'''
+
 Em seguida, execute:
 
 ```bash
